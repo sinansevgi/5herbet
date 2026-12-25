@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5herbet - Web access</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#1d2a22; --muted:#5d6b62; --paper:#e9eedf; --field:#f6f8f1; --rule:#b9c4b0; --accent:#2f5d46; --bad:#8a2a1e; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.4 system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+header { padding:12px 20px; border-bottom:1px solid var(--rule); display:flex; gap:16px; align-items:baseline; }
+header h1 { font-size:18px; margin:0; }
+header .free { color:var(--muted); margin-left:auto; }
+main { max-width:960px; margin:0 auto; padding:16px 20px 60px; }
+.crumbs a, .crumbs span { margin-right:6px; }
+.bar { display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; }
+button, .btn { font:inherit; padding:6px 14px; border:1px solid var(--rule); background:var(--field); color:var(--ink); border-radius:3px; cursor:pointer; }
+button:hover, .btn:hover { border-color:var(--accent); }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+table { width:100%; border-collapse:collapse; background:var(--field); border:1px solid var(--rule); }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--rule); }
+th { font-weight:600; color:var(--muted); font-size:13px; }
+td.num { text-align:right; white-space:nowrap; }
+td.act { text-align:right; white-space:nowrap; }
+td.act button { padding:2px 10px; font-size:13px; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.empty { color:var(--muted); padding:14px 10px; }
+#drop { border:2px dashed var(--rule); padding:14px; text-align:center; color:var(--muted); margin:12px 0; }
+#drop.over { border-color:var(--accent); color:var(--accent); }
+.job { margin:6px 0; }
+.job progress { width:100%; height:12px; }
+.job .line { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
+.err { color:var(--bad); }
+#login { max-width:360px; margin:80px auto; background:var(--field); border:1px solid var(--rule); padding:24px; }
+#login input { font:inherit; font-size:24px; letter-spacing:6px; width:100%; padding:8px; margin:12px 0; text-align:center; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<header><h1>5herbet</h1><span id="what">Web access</span><span class="free" id="free"></span></header>
+
+<div id="login" class="hidden">
+  <div>Enter the code shown on the device under<br><b>Web access</b> or <b>Web desk</b>.</div>
+  <form id="loginForm">
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required>
+    <button class="primary" type="submit">Sign in</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+</div>
+
+<main id="files" class="hidden">
+  <div class="crumbs" id="crumbs"></div>
+  <div class="bar">
+    <label class="btn primary" style="background:var(--accent);color:#fff">Upload files<input id="pick" type="file" multiple hidden></label>
+    <button id="mkdir">New folder</button>
+    <button id="refresh">Refresh</button>
+  </div>
+  <div id="drop">Drop files here to upload them to this folder</div>
+  <div id="jobs"></div>
+  <div id="msg" class="err"></div>
+  <table>
+    <thead><tr><th>Name</th><th class="num">Size</th><th class="num">Date</th><th></th></tr></thead>
+    <tbody id="list"></tbody>
+  </table>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let cwd = "";          // relative to Home, "" = Home
+let names = new Set(); // what the current folder holds
+let free = 0;          // bytes free on the card, from the last list
+
+function size(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + " MB";
+  return (n / 1073741824).toFixed(2) + " GB";
+}
+function when(t) {
+  if (!t) return "";
+  const d = new Date(t * 1000);
+  return d.toISOString().slice(0, 16).replace("T", " ");
+}
+function join(a, b) { return a ? a + "/" + b : b; }
+function q(path) { return "path=" + encodeURIComponent(path); }
+async function api(method, url, body) {
+  const r = await fetch(url, { method, body, credentials: "same-origin", headers: { "X-HB": "1" } });
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && !url.startsWith("/api/login")) { show("login"); throw new Error("Enter the code"); }
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+function show(which) {
+  $("login").classList.toggle("hidden", which !== "login");
+  $("files").classList.toggle("hidden", which !== "files");
+  if (which === "login") $("code").focus();
+}
+function say(text) { $("msg").textContent = text || ""; }
+
+function crumbs() {
+  const c = $("crumbs");
+  c.textContent = "";
+  const parts = cwd ? cwd.split("/") : [];
+  const add = (label, path, last) => {
+    const el = document.createElement(last ? "b" : "a");
+    el.textContent = label;
+    if (!last) { el.href = "#"; el.onclick = (e) => { e.preventDefault(); go(path); }; }
+    c.appendChild(el);
+    if (!last) c.appendChild(document.createTextNode(" / "));
+  };
+  add("Home", "", parts.length === 0);
+  parts.forEach((p, i) => add(p, parts.slice(0, i + 1).join("/"), i === parts.length - 1));
+}
+
+async function go(path) {
+  cwd = path;
+  location.hash = encodeURIComponent(path);
+  say("");
+  crumbs();
+  let j;
+  try { j = await api("GET", "/api/list?" + q(path)); } catch (e) { say(e.message); return; }
+  free = j.free;
+  $("free").textContent = size(j.free) + " free";
+  const list = $("list");
+  list.textContent = "";
+  names = new Set(j.entries.map((e) => e.n));
+  j.entries.sort((a, b) => (b.d - a.d) || a.n.localeCompare(b.n, undefined, { sensitivity: "base" }));
+  if (j.entries.length === 0) {
+    const tr = list.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = "empty"; td.textContent = "This folder is empty.";
+  }
+  for (const e of j.entries) {
+    const tr = list.insertRow();
+    const p = join(path, e.n);
+    const name = tr.insertCell();
+    const a = document.createElement("a");
+    a.textContent = e.d ? e.n + "/" : e.n;
+    if (e.d) { a.href = "#"; a.onclick = (ev) => { ev.preventDefault(); go(p); }; }
+    else { a.href = "/api/file?" + q(p); a.download = e.n; }
+    name.appendChild(a);
+    const s = tr.insertCell(); s.className = "num"; s.textContent = e.d ? "" : size(e.s);
+    const t = tr.insertCell(); t.className = "num"; t.textContent = when(e.t);
+    const act = tr.insertCell(); act.className = "act";
+    if (!e.h) {  // a home folder apps use is never deleted
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = () => remove(p, e);
+      act.appendChild(del);
+    }
+  }
+}
+
+async function remove(p, e) {
+  const what = e.d ? "the folder " + e.n + " (only if it is empty)" : e.n + " (" + size(e.s) + ")";
+  if (!confirm("Delete " + what + " from the card? This cannot be undone.")) return;
+  try { await api("DELETE", "/api/file?" + q(p)); } catch (err) { say(err.message); return; }
+  go(cwd);
+}
+
+// Uploads, one at a time, in the order they were given.
+const queue = [];
+let busy = false;
+function enqueue(files) {
+  for (const f of files) queue.push({ file: f, dir: cwd });
+  next();
+}
+function next() {
+  if (busy || queue.length === 0) return;
+  const job = queue.shift();
+  const f = job.file;
+  let replace = false;
+  if (job.dir === cwd && names.has(f.name)) {
+    if (!confirm("Replace " + f.name + " on the card with the one you chose (" + size(f.size) + ")?")) { next(); return; }
+    replace = true;
+  }
+  if (f.size + 1048576 > free) {  // the device keeps 1 MB free (R4)
+    say(f.name + ": not enough space on the card (" + size(free) + " free)");
+    next();
+    return;
+  }
+  busy = true;
+  free -= f.size;
+  const box = document.createElement("div"); box.className = "job";
+  const line = document.createElement("div"); line.className = "line";
+  const label = document.createElement("span"); label.textContent = f.name;
+  const info = document.createElement("span"); info.textContent = "starting";
+  line.append(label, info);
+  const bar = document.createElement("progress"); bar.max = f.size || 1; bar.value = 0;
+  box.append(line, bar);
+  $("jobs").appendChild(box);
+  const t0 = performance.now();
+  const x = new XMLHttpRequest();
+  x.open("PUT", "/api/file?" + q(join(job.dir, f.name)) + (replace ? "&replace=1" : ""));
+  x.setRequestHeader("X-HB", "1");
+  x.upload.onprogress = (e) => {
+    bar.value = e.loaded;
+    const s = (performance.now() - t0) / 1000;
+    info.textContent = size(e.loaded) + " of " + size(f.size) + (s > 1 ? ", " + (e.loaded / 1048576 / s).toFixed(2) + " MB/s" : "");
+  };
+  x.onload = () => {
+    busy = false;
+    let j = {};
+    try { j = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status === 200) {
+      const s = (performance.now() - t0) / 1000;
+      info.textContent = "done: " + size(j.size) + " in " + s.toFixed(0) + " s, " + (j.size / 1048576 / s).toFixed(2) + " MB/s, crc32 " + j.crc;
+      bar.value = bar.max;
+    } else {
+      info.textContent = j.error || ("failed: HTTP " + x.status);
+      info.className = "err";
+    }
+    if (job.dir === cwd) go(cwd);
+    next();
+  };
+  x.onerror = () => { busy = false; info.textContent = "failed: the connection broke"; info.className = "err"; next(); };
+  x.send(f);
+}
+
+$("pick").onchange = (e) => { enqueue(e.target.files); e.target.value = ""; };
+const drop = $("drop");
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); enqueue(e.dataTransfer.files); };
+document.body.ondragover = (e) => e.preventDefault();
+document.body.ondrop = (e) => { e.preventDefault(); if (e.target !== drop) enqueue(e.dataTransfer.files); };
+
+$("mkdir").onclick = async () => {
+  const n = prompt("Name of the new folder:");
+  if (!n) return;
+  try { await api("POST", "/api/mkdir?" + q(join(cwd, n))); } catch (e) { say(e.message); return; }
+  go(cwd);
+};
+$("refresh").onclick = () => go(cwd);
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  try {
+    await api("POST", "/api/login", "code=" + encodeURIComponent($("code").value));
+  } catch (err) { $("loginErr").textContent = err.message; return; }
+  $("code").value = "";
+  show("files");
+  go(decodeURIComponent(location.hash.slice(1) || ""));
+};
+window.onbeforeunload = () => (busy ? "An upload is running." : undefined);
+
+(async () => {
+  let j = {};
+  try { j = await api("GET", "/api/info"); } catch (e) {}
+  if (j.desk) { const a = document.createElement("a"); a.href = "/"; a.textContent = "Back to Web desk"; $("what").replaceChildren(a); }
+  if (!j.auth) { show("login"); return; }
+  show("files");
+  if (!j.card) { say("No card in the device."); return; }
+  go(decodeURIComponent(location.hash.slice(1) || ""));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+menu "Board Support Package (M5Stack Tab5, 5herbet trim)"
+
+    config BSP_ERROR_CHECK
+        bool "Assert on BSP errors"
+        default n
+        help
+            When on, a BSP error aborts the firmware. 5herbet leaves it off:
+            optional hardware must stay optional (PROJECT.md §1), so errors
+            are returned to hb_board, which logs and carries on.
+
+    config BSP_I2S_NUM
+        int "I2S peripheral index"
+        default 1
+        range 0 2
+
+endmenu

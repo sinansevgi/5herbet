@@ -1,0 +1,11 @@
+build/
+managed_components/
+tests/build/
+sdkconfig.old
+
+# Local tooling, kept out of the repo (user, 2026-10-16)
+.mcp.json
+.claude/
+.tab5d/
+temp_screenshots/
+tools/mapdata/

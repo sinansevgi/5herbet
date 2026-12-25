@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>5herbet - Web desk</title>
+<link rel="icon" href="data:,">
+<!--desk.css-->
+</head>
+<body>
+<section id="login" hidden>
+  <form id="loginForm">
+    <h1>5herbet</h1>
+    <label for="code">Enter the code shown on the Tab5</label>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required>
+    <button class="primary">Open</button>
+    <p id="loginErr" class="err" role="alert"></p>
+  </form>
+</section>
+<div id="desk" hidden>
+  <header>
+    <h1>5herbet</h1>
+    <nav id="tabs"></nav>
+    <button id="lock">Lock</button>
+  </header>
+  <p id="msg" role="alert" hidden></p>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<!--desk.js-->
+</body>
+</html>

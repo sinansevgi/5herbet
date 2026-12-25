@@ -1,0 +1,13 @@
+## Managed dependencies. Every entry must be in docs/PROJECT.md §3; adding one
+## requires asking the user first.
+dependencies:
+  idf: "5.5.6"
+  # Must match the C6's esp-hosted 2.12.6 (docs/LESSONS.md B9).
+  espressif/esp_hosted: "~2.12.6"
+  espressif/esp_wifi_remote: "^1.6.0"
+  # MP3 (then AAC) for Listen. Never bump: 2.6+ refuses P4 rev < 3 (LESSONS A7).
+  espressif/esp_audio_codec: "~2.5.0"
+  # USB drives (DECISIONS 2026-12-24). 1.1.3 is the last that uses IDF's own usb.
+  espressif/usb_host_msc: "1.1.3"
+  # SSH (DECISIONS 2026-12-24): its own ed25519, curve25519 and chacha20-poly1305.
+  david-cermak/libssh: "0.12.2"

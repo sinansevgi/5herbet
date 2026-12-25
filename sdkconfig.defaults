@@ -1,0 +1,128 @@
+# 5herbet — required configuration. Every line here is checked by
+# tools/check-config.py: Kconfig ignores a misspelled or derived symbol without
+# a word (docs/LESSONS.md A3). Run the checker after any change to this file.
+
+# --- Chip: this unit is ESP32-P4 rev v1.3, not v3.x (LESSONS A1) -----------
+# Without these the ROM rejects the image or the bootloader watchdog-loops
+# with no log at all. 400 MHz is a rev-3 figure.
+CONFIG_IDF_TARGET="esp32p4"
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+CONFIG_ESP32P4_REV_MIN_100=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_360=y
+
+# --- Flash: 16 MB --------------------------------------------------------
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+
+# --- Partition table at 0xA000 (LESSONS A2) --------------------------------
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0xA000
+
+# --- PSRAM: 32 MB, hex mode, 200 MHz ---------------------------------------
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_HEX=y
+CONFIG_SPIRAM_SPEED_200M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
+# L2 cache 256 KB (render speed, DECISIONS 2026-10-16) with 64 B lines:
+# esp-hosted's SDIO TX buffers in PSRAM are 64-byte aligned, and block-mode
+# SDIO writes need PSRAM buffers aligned to the L2 line (DECISIONS 2026-12-20
+# "Wi-Fi data and the L2 cache line").
+CONFIG_CACHE_L2_CACHE_256KB=y
+CONFIG_CACHE_L2_CACHE_LINE_64B=y
+
+# --- FreeRTOS / system -----------------------------------------------------
+CONFIG_FREERTOS_HZ=1000
+# uxTaskGetSystemState() for the boot stack-headroom report (LESSONS E29).
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+# TaskStatus_t.xCoreID; depends on the stats-formatting parent being on.
+CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# The console is the USB-Serial-JTAG port (/dev/ttyACM0), input included:
+# M3's framebuffer capture is a console command.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# --- C++: exceptions and RTTI off (PROJECT.md §3) --------------------------
+CONFIG_COMPILER_CXX_EXCEPTIONS=n
+CONFIG_COMPILER_CXX_RTTI=n
+# -O2: what the previous firmware's render timings were measured with.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# --- esp-hosted 2.12.x to the C6 (LESSONS B9–B12) --------------------------
+# Wi-Fi is milestone M4, but esp-hosted starts from a global constructor before
+# app_main, so these must be right from the first boot.
+# The built-in Tab5 profile owns every SDIO pin; never hand-set
+# CONFIG_ESP_HOSTED_SDIO_PIN_*. Its gate is the slave-target choice.
+CONFIG_SLAVE_IDF_TARGET_ESP32C6=y
+CONFIG_ESP32P4_TAB5_C6_BOARD=y
+# Mempool and transport task stacks in PSRAM, or the main task cannot be
+# created (app_startup.c:86 res == pdTRUE).
+CONFIG_ESP_HOSTED_MEMPOOL_PREFER_SPIRAM=y
+CONFIG_ESP_HOSTED_DFLT_TASK_FROM_SPIRAM=y
+# A reset pulse on every boot left the C6's SDIO unresponsive.
+CONFIG_ESP_HOSTED_SLAVE_RESET_ONLY_IF_NECESSARY=y
+# A C6 that never answers must not reboot the P4 in a loop: no network is a
+# normal state (PROJECT.md §1.6). hb_net reports it as "Wi-Fi chip not
+# answering" and retries (DECISIONS 2026-10-17).
+CONFIG_ESP_HOSTED_HOST_RESTART_NO_COMMUNICATION_WITH_SLAVE=n
+
+# --- BSP (vendored m5stack_tab5) -------------------------------------------
+# Return errors instead of aborting: optional hardware stays optional.
+CONFIG_BSP_ERROR_CHECK=n
+
+# --- LVGL 9.3 + esp_lvgl_port (LESSONS D21, D23) ---------------------------
+# Rotation by the P4's PPA: 77–81 ms full frame instead of 758 ms.
+CONFIG_LVGL_PORT_ENABLE_PPA=y
+# LVGL's builtin allocator is one static array in internal RAM.
+# LVGL heap in PSRAM: components/hb_board/src/lvgl_mem.c (DECISIONS 2026-10-18)
+CONFIG_LV_USE_CUSTOM_MALLOC=y
+CONFIG_LV_USE_CLIB_STRING=y
+CONFIG_LV_USE_CLIB_SPRINTF=y
+# Pictures (M8, docs/apps/pictures.md): LVGL's bundled decoders, used by
+# hb_imaging directly (tjpgd for JPEGs too big for the hardware decoder,
+# lodepng for PNG, gifdec / lv_gif for GIF).
+CONFIG_LV_USE_TJPGD=y
+CONFIG_LV_USE_LODEPNG=y
+CONFIG_LV_USE_GIF=y
+CONFIG_LV_OS_FREERTOS=y
+CONFIG_LV_COLOR_DEPTH_16=y
+# Render on both cores (the previous firmware's setting; measured in DECISIONS).
+CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
+# The UI face is LVGL's built-in Montserrat (DECISIONS 2026-10-17, user):
+# ASCII + LVGL's symbols, one weight. Sizes as PROJECT.md §5.4.
+CONFIG_LV_FONT_MONTSERRAT_18=y
+CONFIG_LV_FONT_MONTSERRAT_22=y
+CONFIG_LV_FONT_MONTSERRAT_28=y
+CONFIG_LV_FONT_MONTSERRAT_36=y
+CONFIG_LV_FONT_MONTSERRAT_48=y
+
+# --- FATFS: long file names (DECISIONS 2026-10-17) ---------------------------
+# The default is 8.3 only: "wifi.json" (4-letter extension) fails with EINVAL
+# and so would every file in PROJECT.md §7. LFN buffers on the heap, not on
+# the calling task's stack; names in UTF-8 so Turkish file names survive.
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+CONFIG_FATFS_API_ENCODING_UTF_8=y
+# Three FAT volumes at once: the card's two partitions and a USB drive
+# (docs/apps/usb-drives.md); the default is 2.
+CONFIG_FATFS_VOLUME_COUNT=3
+# Map files (hundreds of MB, read at random): seeks by the in-memory cluster
+# map, not the FAT chain (DECISIONS 2026-12-21 "GNSS v2: the Map app"). Read-
+# only opens only; 256 words maps a file in up to ~127 fragments.
+CONFIG_FATFS_USE_FASTSEEK=y
+CONFIG_FATFS_FAST_SEEK_BUFFER_SIZE=256
+
+# --- lwIP: a TCP receive window for uploads (DECISIONS 2026-12-21 "Web access,
+# as built") ----------------------------------------------------------------
+# The default 5760 B (4 segments) held Web access uploads to ~550 KB/s: one
+# window per round trip over the C6. The mailbox holds a window's segments.
+CONFIG_LWIP_TCP_WND_DEFAULT=16384
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=16
+
+# --- mbedTLS locks: libssh does not start without them (docs/apps/ssh.md) -----
+CONFIG_MBEDTLS_THREADING_C=y
+CONFIG_MBEDTLS_THREADING_ALT=n
+CONFIG_MBEDTLS_THREADING_PTHREAD=y

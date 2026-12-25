@@ -1,0 +1,6 @@
+## Every entry is in docs/PROJECT.md §3; ask the user before adding one.
+dependencies:
+  espressif/esp_codec_dev: "^1.4.0"
+  espressif/esp_lvgl_port: "^2.9.0"
+  # LVGL 9.3 is the version the PPA rotation path was measured on (LESSONS D21).
+  lvgl/lvgl: "~9.3.0"
