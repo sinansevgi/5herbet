@@ -7,6 +7,8 @@ colours are shown as designed.
 The other apps' pictures come once
 this edition has run on a Tab5.
 
+![A Tab5 with its keyboard](images/tab5-world-clock.jpg)
+
 ## 1. Install
 
 **Check first.** Only a Tab5 with the **ST7121** screen works (sold from about

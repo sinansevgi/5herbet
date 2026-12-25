@@ -7,6 +7,15 @@ files stay plain files on an SD card.
 
 The name comes from *reyhan şerbeti*, a cold drink made with red basil.
 
+| ![A Tab5 with its keyboard, showing the world clock](docs/images/tab5-world-clock.jpg) | ![A Tab5 with its keyboard, showing the dashboard](docs/images/tab5-dashboard.jpg) |
+| :---: | :---: |
+
+The author's own Tab5. Its firmware also has Mesh and Map on the bar, for add-on
+hardware; this edition does not. The screens in the photos were replaced by
+clean captures with example content.
+
+## Screens
+
 | | |
 | :---: | :---: |
 | ![The dashboard: today, calendar, to-dos, habits, clocks, headlines](docs/images/dashboard.png) | ![The world clock with its day and night map](docs/images/world-clock.png) |
