@@ -9,6 +9,8 @@ The name comes from *reyhan şerbeti*, a cold drink made with red basil.
 
 | | |
 | :---: | :---: |
+| ![The dashboard: today, calendar, to-dos, habits, clocks, headlines](docs/images/dashboard.png) | ![The world clock with its day and night map](docs/images/world-clock.png) |
+| Dashboard | World clock |
 | ![IRC: servers, a conversation and the people in the channel](docs/images/irc.png) | ![Books: a page of an EPUB](docs/images/books.png) |
 | IRC | Books |
 | ![Word: a quoted passage in the journal](docs/images/word.png) | ![Calc: the paper tape](docs/images/calc.png) |
@@ -17,8 +19,9 @@ The name comes from *reyhan şerbeti*, a cold drink made with red basil.
 | Slate, one of the dark themes | Reyhan, Pastel, Slate and Contrast |
 
 Captured on a Tab5 running the firmware this edition comes from, with made-up
-content. The app bar is cut off, because it differs here, and the colours are
-shown as designed.
+content. Edited afterwards: the app bar is cut off, because it differs here;
+example names, headlines and Istanbul's sun times replace personal ones; the
+colours are shown as designed.
 
 > **Alpha.** The firmware this one comes from runs daily on one Tab5. **This
 > edition compiles and passes its host tests, but has not yet been started on

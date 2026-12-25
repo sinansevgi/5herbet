@@ -1,8 +1,9 @@
 # User guide
 
 Pictures: captured on a Tab5 running the firmware this edition comes from, with made-up
-content. The app bar is cut off, because it differs here, and the colours are
-shown as designed.
+content. Edited afterwards: the app bar is cut off, because it differs here;
+example names, headlines and Istanbul's sun times replace personal ones; the
+colours are shown as designed.
 The other apps' pictures come once
 this edition has run on a Tab5.
 
@@ -82,6 +83,8 @@ Wi-Fi goes through a second chip with its own firmware, which must be version
 **2.12.x**. If Wi-Fi never starts, update that chip with M5Stack's *Tab5
 ESP-Hosted Firmware Upgrade*, then install 5herbet again.
 
+![The dashboard](images/dashboard.png)
+
 ## 3. The card
 
 | Card | What happens |
@@ -124,6 +127,8 @@ show week, day, month and lists. `Space` ticks a to-do.
 
 **Time.** World clock with a map, alarms and timers. Type a letter on the map
 to find a city.
+
+![The world clock](images/world-clock.png)
 
 **Word.** Documents and the journal, saved as Markdown, so any computer can
 open them. It has headings, lists, tables, checkboxes and find.
