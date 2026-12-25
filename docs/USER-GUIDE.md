@@ -196,6 +196,7 @@ passwords are part of the card's `5herbet` folder.
 | Wrong time, right minutes | the home zone. Known: Havana is one hour off until 14 March 2027 |
 | No Wi-Fi at all | the Wi-Fi chip's firmware (section 2) |
 | "The Tab5 cannot read it" | the card is probably exFAT (section 3) |
+| Colours look wrong | **Control panel > Screen > Match the panel**: set *Correction* to *Raw (off)*, or use the sliders. It was measured on one Tab5 |
 | Keyboard does nothing | reseat it; `Ctrl+U` twice if the bag lock is on |
 | It restarts by itself | another cable or a stronger USB supply |
 

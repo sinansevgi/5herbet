@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fit panel gains / gamma from two photos of the colour chart (docs/COLOUR-CORRECTION.md).
+"""Fit panel gains / gamma from two photos of the colour chart (README, "Colours look wrong on yours?").
 
     colour-fit.py --ref mac.dng  --ref-corners "x,y x,y x,y x,y" \
                   --dev tab5.dng --dev-corners "x,y x,y x,y x,y" [--dev-rot 1] \

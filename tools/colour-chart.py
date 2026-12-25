@@ -11,7 +11,8 @@ W, H = 1280, 720
 src = (pathlib.Path(__file__).parent.parent / "components/hb_shell/src/palette.cpp").read_text()
 m = re.search(r'\{"Backlit",\s*\{([^}]*)\}', src)
 backlit = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6})", m.group(1))]
-assert len(backlit) == 12
+assert len(backlit) >= 12
+backlit = backlit[:12]  # as `pattern` shows them
 
 prim = [0xFF0000, 0x00FF00, 0x0000FF, 0x00FFFF, 0xFF00FF, 0xFFFF00, 0xFFFFFF, 0x000000]
 rows = [

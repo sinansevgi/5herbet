@@ -46,9 +46,28 @@ M5Stack has sold the Tab5 with three different screens.
 | ST7123 | 14 October 2025 | **no**, not yet |
 | ILI9881C + GT911 | 9 May 2025 | **no**, not yet |
 
+**Testers wanted.** I do not have a Tab5 with the ST7123 or the ILI9881C
+screen, so I cannot test those. If you have one and want to help, contact me:
+[open an issue](../../issues/new) that says which screen yours has. There is
+nothing to install for them yet; please do not flash the current release.
+
 It also needs an ESP32-P4 **older than revision 3**; `esptool` prints the
 revision when it connects. The official Tab5 Keyboard is recommended, not
 required. No other hardware is needed.
+
+### Colours look wrong on yours?
+
+The colours on my Tab5 were far from what I wanted: too blue and too light. So
+I photographed the same colour chart on the Tab5 and on a reference display, and
+fitted a correction with a script. It is **on by default**, and it is only a
+setting: if colours look wrong on yours, turn it off in **Control panel >
+Screen > Match the panel**, *Correction*: *Raw (off)*. The sliders there tune
+it instead.
+
+To measure your own: [`tools/colour-chart.py`](tools/colour-chart.py) makes the
+chart for the reference display, the console command `pattern` shows it on the
+Tab5, and [`tools/colour-fit.py`](tools/colour-fit.py) computes the values from
+the two photos.
 
 ## What is in it
 
