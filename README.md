@@ -7,6 +7,19 @@ files stay plain files on an SD card.
 
 The name comes from *reyhan şerbeti*, a cold drink made with red basil.
 
+| | |
+| :---: | :---: |
+| ![IRC: servers, a conversation and the people in the channel](docs/images/irc.png) | ![Books: a page of an EPUB](docs/images/books.png) |
+| IRC | Books |
+| ![Word: a quoted passage in the journal](docs/images/word.png) | ![Calc: the paper tape](docs/images/calc.png) |
+| Word | Calc |
+| ![Books in the Slate theme](docs/images/books-slate.png) | ![Four of the eight themes: Reyhan, Pastel, Slate, Contrast](docs/images/themes.png) |
+| Slate, one of the dark themes | Reyhan, Pastel, Slate and Contrast |
+
+Captured on a Tab5 running the firmware this edition comes from, with made-up
+content. The app bar is cut off, because it differs here, and the colours are
+shown as designed.
+
 > **Alpha.** The firmware this one comes from runs daily on one Tab5. **This
 > edition compiles and passes its host tests, but has not yet been started on
 > a Tab5.** Do not trust it with a reminder that matters yet.
@@ -60,7 +73,7 @@ Needs [ESP-IDF v5.5.6](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp
 ```bash
 idf.py build                       # libraries are downloaded on the first build
 idf.py -p /dev/ttyACM0 flash
-tests/run.sh                       # tests on the PC: CMake, g++, sanitizers
+tests/run.sh                       # tests on the PC: CMake, g++, sanitizers, ESP-IDF's cJSON
 python3 tools/check-config.py      # settings that fail silently
 ```
 

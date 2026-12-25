@@ -20,7 +20,11 @@ jobs:
     steps:
       - run: dnf install -y --setopt=install_weak_deps=False git cmake make gcc-c++ libasan libubsan tzdata python3
       - uses: actions/checkout@v7
-      - run: tests/run.sh
+      # The tests use ESP-IDF's own cJSON, and nothing else of it.
+      - run: |
+          git clone -q --depth 1 --branch v5.5.6 https://github.com/espressif/esp-idf.git "$RUNNER_TEMP/esp-idf"
+          git -C "$RUNNER_TEMP/esp-idf" submodule update -q --init --depth 1 components/json/cJSON
+          IDF_PATH="$RUNNER_TEMP/esp-idf" tests/run.sh
 
   firmware:
     name: Firmware

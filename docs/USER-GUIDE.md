@@ -1,6 +1,10 @@
 # User guide
 
-There are no pictures yet: they come once this edition has run on a Tab5.
+Pictures: captured on a Tab5 running the firmware this edition comes from, with made-up
+content. The app bar is cut off, because it differs here, and the colours are
+shown as designed.
+The other apps' pictures come once
+this edition has run on a Tab5.
 
 ## 1. Install
 
@@ -72,6 +76,8 @@ once, in **Control panel** (`Ctrl+P` on the dashboard):
 4. **Screen:** brightness, sleep and one of eight themes. **Match the panel**
    corrects the colours.
 
+![Four of the eight themes: Reyhan, Pastel, Slate, Contrast](images/themes.png)
+
 Wi-Fi goes through a second chip with its own firmware, which must be version
 **2.12.x**. If Wi-Fi never starts, update that chip with M5Stack's *Tab5
 ESP-Hosted Firmware Upgrade*, then install 5herbet again.
@@ -122,14 +128,20 @@ to find a city.
 **Word.** Documents and the journal, saved as Markdown, so any computer can
 open them. It has headings, lists, tables, checkboxes and find.
 
+![Word, with a quoted passage in the journal](images/word.png)
+
 **Files.** Browse, rename, move, delete. A USB stick shows up as a place of its
 own (`Ctrl+U`); `Ctrl+C` copies and `Ctrl+J` ejects. Eject before pulling it out.
 
 **Sheet and Calc.** Sheet opens and saves CSV; start a formula with `=` or `+`.
 Calc keeps a tape of your sums, and `Enter` works one out.
 
+![Calc and its tape](images/calc.png)
+
 **Books.** Put EPUB files without copy protection in `Home/Books`. `Ctrl+D`
 bookmarks and `Ctrl+E` quotes a passage into your journal.
+
+![A page in Books](images/books.png)
 
 **Feeds.** `Ctrl+N` subscribes and `Ctrl+U` updates. It never updates by itself.
 
@@ -146,6 +158,10 @@ server; `Alt+O` goes back to the list.
 servers use an encrypted connection (TLS, port 6697). `Ctrl+N` joins a channel,
 `Ctrl+F` lists them, `Tab` finishes a name. `Ctrl+R` registers your nick;
 that needs encryption, and it has not been tried on a real network yet.
+
+![A channel in IRC](images/irc.png)
+
+![The channel list](images/irc-channels.png)
 
 ## 6. From a browser
 
