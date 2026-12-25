@@ -18,7 +18,7 @@ jobs:
     # which must be recent.
     container: fedora:latest
     steps:
-      - run: dnf install -y --setopt=install_weak_deps=False git cmake make gcc-c++ libasan libubsan tzdata python3
+      - run: dnf install -y --setopt=install_weak_deps=False git cmake make gcc-c++ libasan libubsan zlib-devel tzdata
       - uses: actions/checkout@v7
       # The tests use ESP-IDF's own cJSON, and nothing else of it.
       - run: |

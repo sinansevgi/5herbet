@@ -76,7 +76,7 @@ Needs [ESP-IDF v5.5.6](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp
 ```bash
 idf.py build                       # libraries are downloaded on the first build
 idf.py -p /dev/ttyACM0 flash
-tests/run.sh                       # tests on the PC: CMake, g++, sanitizers, ESP-IDF's cJSON
+tests/run.sh                       # tests on the PC: CMake, g++, zlib, sanitizers, ESP-IDF's cJSON
 python3 tools/check-config.py      # settings that fail silently
 ```
 
