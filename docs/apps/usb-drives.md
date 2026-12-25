@@ -42,8 +42,7 @@ FAT32 or FAT16 — most sticks over 32 GB come as exFAT and need reformatting
 as FAT32 on a PC. Board (M5Stack schematic): USB-A is a host port powered
 from `SYS_USB5V`, switched by `USB5V_EN`.
 
-**One owner:** `hb_usb` owns the USB host; if Mesh later needs the C6L
-over USB (mesh.md D2 b), it goes through `hb_usb` too. The writes onto
+**One owner:** `hb_usb` owns the USB host. The writes onto
 the card go through `hb_store` only; writes onto the drive are `hb_usb`'s
 (the drive is not the store's).
 

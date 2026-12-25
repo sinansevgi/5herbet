@@ -29,7 +29,7 @@ leaves the Tab5 usable. Nobody needs Web desk to transfer a file.
 
 It deliberately does **not**: sync with a calendar service, work over the
 internet, keep a copy in the browser, ring in the browser, or show Map,
-Listen, Feeds, Mesh, IRC, SSH, Calc or Synth: those make sense on the device.
+Listen, Feeds, IRC, SSH or Calc: those make sense on the device.
 
 ## 2. Pieces
 

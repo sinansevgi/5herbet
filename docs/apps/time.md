@@ -62,8 +62,7 @@ view's dialog returns to the view.
 
 - **Home** panel: the home city — by default the city matching the home zone
   (Istanbul for Europe/Istanbul); analog clock (140 px, the shell's
-  `AnalogClock` given a zone), sunrise/sunset at the last GPS fix when under
-  24 h old or else at the home city ([units/module-gnss.md](../units/module-gnss.md) D3),
+  `AnalogClock` given a zone), sunrise/sunset at the home city,
   weekday + date, the framed city box (name, country).
 - **City** panel: the chosen destination, the same fields, its own zone.
 - **Facts** under the map: the city's dialling code (Psion showed `00 49 241`;

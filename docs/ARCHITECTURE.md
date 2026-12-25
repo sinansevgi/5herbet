@@ -1,12 +1,7 @@
 # Architecture — the system as built
 
 A reference to the firmware as it exists in the tree. It describes the
-present; the reasons are in [DECISIONS.md](DECISIONS.md) and the rules in
-[AGENTS.md](../AGENTS.md). When this page and the code disagree, find out
-which is wrong, then make them agree in the same change
-([README.md](README.md) §2).
-
-Last checked against the code: 2026-11-11 (branch `module-gnss`).
+present.
 
 ---
 
@@ -27,7 +22,7 @@ Last checked against the code: 2026-11-11 (branch `module-gnss`).
    │
  hb_board hb_input hb_store hb_settings     machine services: each owns one
  hb_net   hb_audio hb_imaging hb_alerts     device or resource
- hb_console hb_gnss
+ hb_console
    │
  m5stack_tab5, esp_lcd_st7121               vendored drivers (C)
    │
@@ -58,7 +53,7 @@ talk, `main` connects them with function pointers (§5).
 | Only `hb_shell` and `hb_app_*` contain `lv_` calls (plus `hb_board` for display bring-up, `hb_input` for the keypad device, `hb_console` for its poll timer, `hb_imaging` for LVGL's decoders) | `grep -l "lv_" components/hb_time/src components/hb_word/src …` must be empty |
 | Apps never touch hardware or files | an app's `CMakeLists.txt` lists no `esp_driver_*`, `fatfs`, `vfs`; it calls `hb_store`, `hb_audio`, `hb_imaging` |
 | Pure code has no `esp_*`, FreeRTOS, LVGL or file I/O and takes `now` as an argument | the file is listed in `tests/CMakeLists.txt` and compiles on the host |
-| One owner per device | I2S: `hb_audio` (through `hb_board`'s raw calls). System I²C: `hb_board`. Files: `hb_store`. Keyboard bus: `hb_input`. Wi-Fi: `hb_net`. GNSS UART1: `hb_gnss`. PPA + decoders: `hb_imaging`. NVS: `hb_settings`. |
+| One owner per device | I2S: `hb_audio` (through `hb_board`'s raw calls). System I²C: `hb_board`. Files: `hb_store`. Keyboard bus: `hb_input`. Wi-Fi: `hb_net`. PPA + decoders: `hb_imaging`. NVS: `hb_settings`. |
 | Colours come from theme roles | `grep -n "lv_color_hex\|lv_color_make\|lv_color_black\|lv_color_white" components/hb_app_* components/hb_shell/src` shows only `theme.cpp` and developer patterns |
 | Every first-party component is in `main/CMakeLists.txt` `REQUIRES` | otherwise it is silently not built (LESSONS 4) |
 
@@ -151,11 +146,10 @@ Namespaces follow the component: `hb_time` → `hb::time`, `hb_app_agenda` →
 | `main.cpp` | `app_main`: the boot order (§7), app registration, open-with handlers, cross-app links, every console command, the 10 s heartbeat log line |
 | `schedule_wiring.*` | reminders → alert panel and tones; answers → the store; the ringer; `sched` console command |
 | `power_wiring.*` | the RTC alarm kept armed for the next reminder; power-off while bag-locked; `power` console command |
-| `gnss_wiring.*` | Module GNSS (`hb_gnss`) → clock (`Source::Gps`), home zone (auto-switch), and last fix (`gps_fix` in NVS); `gps` console command |
 | `home_wiring.*` | `/sd/Home` folders at boot |
 | `sysreport.*` | chip, memory and per-task stack report (`mem` console command) |
 | `dev_put.*`, `dev_testimg.*` | developer tools: file transfer to and from the card, test pictures |
-| `stubs.*` | placeholder apps |
+| `storage_wiring.*` | the card, or the memory in its place; preparing and copying to a card ([STORAGE.md](STORAGE.md)) |
 
 ---
 
@@ -223,11 +217,10 @@ Peers are connected by function pointers set at boot. To find a link, search
 | Record → Word's journal (attach) | `hb::app::record::setAttachLinks` | app → app |
 | Books → Word's journal (a quoted passage) | `hb::app::books::setJournal` | app → app |
 | Time's alarm dialog → tone sample | `hb::app::time::setTonePreview` | app → daemon |
-| Time's Home sunrise/sunset → last GPS fix | `hb::app::time::setHereSource` | app → GNSS wiring (`gps_fix` RAM copy) |
 | Files → the app for a file type | `hb::open::registerHandler` | app → app |
 | any app → Word's capture (`Ctrl+Q`) | `hb::shell::setGlobalShortcut` | shell does not know Word |
 | Web desk start / stop → Word lets go of its document, Sheet reloads its file | `hb::app::system::setDeskHooks` | app → app |
-| status line ← Web access, Map's track | `hb::shell::setStatusMark` (WEB first, else TRK) | shell knows neither |
+| status line ← Web access | `hb::shell::setStatusMark` | the shell does not know it |
 | schedule / clock change → RTC alarm plan | `onScheduleChange`, `onClockChange` in `power_wiring.cpp` | domain → board |
 
 ---
@@ -236,7 +229,7 @@ Peers are connected by function pointers set at boot. To find a link, search
 
 | Where | What | Written by |
 | :--- | :--- | :--- |
-| NVS `5herbet` | settings (`settings_keys.h`), blobs: `bar`, `dash_w`, `pin_salt`, `pin_hash`, `wifi_last`, `gps_fix`, the home zone, the persisted clock epoch | `hb_settings` |
+| NVS `5herbet` | settings (`settings_keys.h`), blobs: `bar`, `dash_w`, `pin_salt`, `pin_hash`, `wifi_last`, the home zone, the persisted clock epoch | `hb_settings` |
 | `/sd/5herbet/agenda/` | `entries.json`, `todos.json`, `habits.json`, `notes.json` | `hb_time` schedule store |
 | `/sd/5herbet/time/` | `alarms.json`, `state.json` (world prefs, countdown, pomodoro, stopwatch) | `hb_time` schedule store |
 | `/sd/5herbet/net/wifi.json` | saved networks | `hb_net` |
@@ -288,14 +281,14 @@ Nothing rings while the clock source is `None`.
    console commands; `hb::console::start()`.
 6. `hb::board::mountSd()`; `/sd/Home` folders.
 7. Codec and `hb::audio::start()`.
-8. `hb::time::scheduleStart()` (recovery pass, load); alert, power and GNSS
+8. `hb::time::scheduleStart()` (recovery pass, load); alert and power
    wiring; self-test only if `/sd/5herbet/SELFTEST` exists; `hb::alerts::start()`.
 9. `hb::input::startTab5Keyboard()`.
 10. `hb::net::start()` (Wi-Fi on its worker; SNTP reaches the clock by hook).
 11. Memory and stack report; then a heartbeat log line every 10 s.
 
 Measured (2026-11-11): RTC time at 1.3 s, shell up at 2.6 s, card mounted at
-2.9 s, schedule loaded at 3.0 s, warm GPS fix + clock set at 5.4 s.
+2.9 s, schedule loaded at 3.0 s.
 
 Every service's readers are safe to call before its `start()` (DECISIONS
 2026-10-17 "A service is callable before its start()").
@@ -347,6 +340,7 @@ Thread rules (AGENTS.md §5) in one line each:
 
 ## 10. Flash
 
-`partitions.csv` (table at 0xA000; do not change without the user's yes):
-`nvs` 16 KB at 0xB000, `phy_init` at 0xF000, `factory` app 12 MB at 0x10000,
-`assets` 1 MB (unused). The app image is about 2.3 MB.
+`partitions.csv` (table at 0xA000):
+`nvs` 16 KB at 0xB000, `phy_init` at 0xF000, `factory` app 8 MB at 0x10000,
+`store` 8 MB at 0x810000 (files when there is no card). The app image is about
+4.7 MB.

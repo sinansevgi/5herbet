@@ -2,7 +2,7 @@
 
 The board facts the firmware depends on, in one place, with the source of each.
 Sections: §1 the unit · §2 buses, pins, expanders, audio, SD, RTC, power ·
-§3 the keyboard · §4 the M5-Bus and add-on modules · §5 the dev UART adapter (removed 2026-12-10).
+§3 the keyboard · §4 the M5-Bus and add-on modules · §5 an emergency serial adapter.
 
 **How to add a fact:** put it in the section that owns it, name its source
 (a datasheet section, a vendor file, or "measured" with the date), and mark
@@ -73,7 +73,7 @@ means restoring those paths from upstream and three dependencies — ask first.
 | :--- | :--- | :-: | :-: | :--- | :--- |
 | System | HP I²C 0 | 31 | 32 | `hb_board` (only) | see the address table below; also on M5-Bus pins 17 / 18 |
 | Keyboard connector | **LP I²C** | **0** | **1** | `hb_input` (only) | Official Tab5 Keyboard **0x6D**, INT **GPIO50** |
-| Grove / Port A | `UART_NUM_2` (TX 53, RX 54) | 53 | 54 | `hb_audio`, which lends it: Unit AudioPlayer 9600, Unit Synth 31250, the C6L mesh radio 115200 | one unit at a time; its 5 V is the `EXT5V_EN` rail (on since boot) |
+| Grove / Port A | `UART_NUM_2` (TX 53, RX 54) | 53 | 54 | none | not used by this edition |
 
 The keyboard runs on the **LP I²C controller** at 400 kHz (measured working,
 DECISIONS 2026-10-16), which leaves HP I²C 1 free for Grove. The reader keeps
@@ -92,8 +92,6 @@ if the keyboard answers there and not on LP, and logs it.
 | 0x44 | PI4IOE5V6408 #2 | power, charger, Wi-Fi |
 | 0x55 | touch (ST7121 family) | present after the panel is initialised; missing from one scan in four on 2026-11-11 when probed early |
 | 0x68 | BMI270 IMU (the Tab5's own) | |
-| 0x69 | BMI270 on **Module GNSS** | only with the module fitted (§4) |
-| 0x76 | BMP280 on **Module GNSS** | only with the module fitted (§4) |
 | 0x28, 0x36 | **not identified** | seen 2026-11-11. To do: scan with the module removed; 0x36 is the address of the SC202CS camera sensor in vendor code |
 
 A new device's address is checked against this table first. Anything a
@@ -345,29 +343,9 @@ Rules for anything on the bus:
 - The 5 V on pin 28 (and Port A, and the side header) is the `EXT5V_EN` rail
   (expander 0x43 bit 2), on at boot.
 
-### Module GNSS (M135)
+## 5. Emergency serial adapter
 
-NEO-M9N GNSS receiver on a UART (38400 8N1) with a BMI270 (0x69), BMP280
-(0x76) and a BMM150 behind the BMI270. Switches on the module choose the
-bus pins for the receiver's TXD, RXD and PPS, labelled with classic Core
-GPIO numbers. For this firmware: **TXD switch at `G16` (bus 15 → Tab5 G7),
-RXD switch at `G17` (bus 16 → Tab5 G6), PPS switch not at `G0`.** Full
-facts, design and test plan: [units/module-gnss.md](units/module-gnss.md).
-**Measured 2026-11-11:** NMEA 0183 (`$GNRMC`, `$GNGGA`, GSV/GSA/GLL/VTG at
-1 Hz) arrives cleanly on **GPIO 7** (`UART_NUM_1`, 38400 8N1) with TXD=`G16`,
-RXD=`G17` (`good 407, bad 0` across 12 sample windows; 11–12 satellites, HDOP
-0.8–1.2, warm fix + clock set at 5.4 s into boot). On USB power (`8.199 V`,
-pack full) INA226 reads `+0 mA` through the shunt. *Not yet measured:* battery
-discharge current delta with USB unplugged (D5); the system I²C scan with the
-module removed.
-
-## 5. Dev adapter on UART0 (DECISIONS 2026-10-17) — removed 2026-12-10
-
-> **Not in use.** The Tab5 is on the dev machine's USB directly, the M5-Bus
-> carries the GPS module, and the firmware's UART0 console mirror,
-> `tools/reset.py` and the adapter paths in the tools were removed
-> (DECISIONS 2026-12-10). The wiring below is kept as a fact, for an
-> emergency.
+Only to rescue a board that no longer answers on USB.
 
 | Adapter (CP2102) | M5-Bus pin | Signal |
 | :--- | :--- | :--- |

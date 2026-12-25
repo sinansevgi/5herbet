@@ -23,14 +23,8 @@ that Record brings up. On the app bar slot already reserved ("listen").
    `hb_audio`, the frame index, the Music folder browser, play / pause /
    seek, playback over app switches and with the screen off, Alt+P anywhere.
 2. **Quick voice memo** from any app by one shortcut (Record keeps them).
-3. **Unit AudioPlayer** (`docs/units/audioplayer.md`): a separate *Unit*
-   source at Music's top while it answers — its own card's tracks, played
-   out of its own jack (the user's choice, 2026-12-19). Built and ran on
-   hardware 2026-12-19.
-4. **Unit Synth** (`docs/units/synth.md`): moved to an app of its own,
-   Synth (`docs/apps/synth.md`, DECISIONS 2026-12-20).
-5. ~~**Podcasts:** feeds, download, episodes, resume.~~ Dropped 2026-12-20.
-6. ~~**Sync** with the user's gpodder-API server.~~ Dropped 2026-12-20.
+3. ~~**Podcasts:** feeds, download, episodes, resume.~~ Dropped 2026-12-20.
+4. ~~**Sync** with the user's gpodder-API server.~~ Dropped 2026-12-20.
 
 ## What it does
 

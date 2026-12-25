@@ -19,7 +19,7 @@ A **widget registry** in `hb_app_system` (`dashboard.cpp`, `kSpecs`). A widget
 has an id, a name, a symbol, whether it is on by default, `want()` (how many
 cells it needs now; none = its source has nothing to show, and it is not
 drawn), `build(card)` and `open(row)` (the app it leads to). Later sources
-(Feeds, Listen, the C6L mesh, the mail indicator) add a widget; nothing else
+(Feeds, Listen, the mail indicator) add a widget; nothing else
 changes.
 
 The page is a **4 × 3 grid of cells** (257 × 192 px). The enabled widgets

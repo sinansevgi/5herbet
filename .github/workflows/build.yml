@@ -1,0 +1,73 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Host tests
+    runs-on: ubuntu-latest
+    # Fedora: the zone test compares with the system's time zone database,
+    # which must be recent.
+    container: fedora:latest
+    steps:
+      - run: dnf install -y --setopt=install_weak_deps=False git cmake make gcc-c++ libasan libubsan tzdata python3
+      - uses: actions/checkout@v7
+      - run: tests/run.sh
+
+  firmware:
+    name: Firmware
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . "$IDF_PATH/export.sh"
+          idf.py build
+          python3 tools/check-config.py
+      - name: Package
+        run: |
+          . "$IDF_PATH/export.sh"
+          tools/package.sh "${{ github.ref_type == 'tag' && github.ref_name || github.sha }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: [tests, firmware]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="docs/releases/$TAG.md"
+          sed -i "s#REPOSITORY#$GITHUB_REPOSITORY#" "$notes"
+          pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
+          gh release create "$TAG" dist/* --verify-tag --title "5herbet $TAG" --notes-file "$notes" $pre

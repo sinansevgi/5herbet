@@ -5,8 +5,6 @@ update it in the same commit.** The menu tables in the code are the source
 (`kMenus` in each app, `globalKey` in `hb_shell/src/shell.cpp`); this page
 must match them.
 
-Last checked against the code: 2026-11-11.
-
 ## 0. What a shortcut can be
 
 The official Tab5 Keyboard ([HARDWARE.md](HARDWARE.md) §3) has no Shift key
@@ -18,7 +16,7 @@ their own. Therefore:
 - Never `Shift+…`, never a lone modifier, never a function key.
 - A chord that nothing handles is dropped; it never becomes text.
 - Every command is in a menu with its shortcut printed, and reachable by
-  touch (AGENTS.md §2.4).
+  touch.
 
 ## 1. Global — work in every app
 
@@ -209,13 +207,12 @@ Plain keys are listed only where they are commands. `—` = menu or touch only.
 
 | Command | Keys |
 | :--- | :--- |
-| Play / pause (the AudioPlayer unit when it is what plays) | `Space` |
-| Open the folder / play the track / open the unit | `Enter` |
-| Back 15 s / forward 30 s (the unit's too) | `Left` / `Right` |
-| Previous / next track (the unit's too) | `Ctrl+Left` / `Ctrl+Right` |
-| Up a folder (out of the unit) | `Backspace` |
+| Play / pause | `Space` |
+| Open the folder / play the track | `Enter` |
+| Back 15 s / forward 30 s | `Left` / `Right` |
+| Previous / next track | `Ctrl+Left` / `Ctrl+Right` |
+| Up a folder | `Backspace` |
 | Go to what is playing | `Ctrl+G` |
-| Unit volume down / up | `-` / `+` |
 
 ### Feeds
 
@@ -310,25 +307,6 @@ is `:`, `\` divides.
 | Column wider / narrower | `Alt+Right` / `Alt+Left` |
 | Freeze the first row / column | `Ctrl+F` / `Ctrl+Alt+F` |
 
-### Synth
-
-| Command | Keys |
-| :--- | :--- |
-| Play / pause | `Space` |
-| Play the song / open the folder or the Piano | `Enter` |
-| Previous / next song | `Ctrl+Left` / `Ctrl+Right` |
-| Volume down / up | `-` / `+` |
-| Up a folder | `Backspace` |
-| Piano / songs | `Ctrl+P` |
-
-**In the Piano:**
-
-| Command | Keys |
-| :--- | :--- |
-| Octave down / up | `Left` / `Right` |
-| Previous / next instrument | `Up` / `Down` |
-| Close the Piano | `Backspace` |
-
 ### Record
 
 | Command | Key |
@@ -341,53 +319,9 @@ is `:`, `\` divides.
 | Back / forward 5 s | `Left` / `Right` |
 | Stop | `Esc` |
 
-### Map
-
-| Command | Key |
-| :--- | :--- |
-| Map / Satellites / Compass / Places / Tracks | `Ctrl+1` … `Ctrl+5` (or tap the tab) |
-| Map: pan | arrows, or drag |
-| Map: zoom in / out | `+` / `-`, or the buttons, or a double tap |
-| Map: back to my position, follow it | `Enter`, or the arrow button |
-| Save a place here (Map: the centre when panned away) | `Ctrl+P` |
-| Record a track / stop | `Ctrl+R` |
-| Go to a place / stop going | `Ctrl+G` (Compass: `Esc` also stops) |
-| Places: go to · rename · delete | `Enter` · `Ctrl+E` · `Del` |
-| Tracks: show on the map · delete | `Enter` · `Del` |
-| Calibrate the compass (figure-8) | `Ctrl+B` |
-| Find: a name (anywhere), or the nearest of a kind (restaurants, fuel, …); Enter goes to one | `Ctrl+F` |
-| Maps and colours (which map files, own or theme colours) | `Ctrl+M` |
-| GPS settings | `Ctrl+,` |
-
 ## 4. Free chords
 
 `Ctrl` letters not used by any global: every letter except `K`, `L`, `Q`,
 `T`. Per app, see its table. `Alt+letter` is nearly unused (Word: `Alt+T`,
 `Alt+C`, `Alt+S`; Files: `Alt+Left`) and is the place to look when an app's
 `Ctrl` letters run out.
-
-## 5. Changes
-
-| Date | Change |
-| :--- | :--- |
-| 2026-12-25 | Messages became Mesh and IRC: IRC has its own table; Mesh keeps its keys but `Ctrl+N` and `Alt+U` |
-| 2026-12-24 | Messages, IRC: `Ctrl+N` join or start a chat, `Alt+U` who is here, `Ctrl+Alt+S` servers |
-| 2026-12-24 | Messages app: `Ctrl+Up` / `Ctrl+Down` conversations, `Ctrl+J` next unread, `Alt+N` people, `Ctrl+G` go to a person, `Ctrl+P` send my position, `Ctrl+W` hide a chat, `Ctrl+V` paste, `Ctrl+,` the radio, `Ctrl+Alt+Up` / `Ctrl+Alt+Down` a page |
-| 2026-12-24 | SSH app: hosts `Enter` / `Ctrl+N` / `Ctrl+E` / `Del`; session `Alt+O` hosts and back, `Alt+W` disconnect, `Alt+V` paste, `Alt+Up` / `Alt+Down` scroll, `Alt+K` touch keys; every other key goes to the host |
-| 2026-12-21 | Map: `Ctrl+F` also finds by name |
-| 2026-12-21 | Map: `Ctrl+F` find nearby |
-| 2026-12-21 | Map: `Ctrl+M` maps and colours |
-| 2026-12-21 | Map app (M11): `Ctrl+1`–`Ctrl+5` views, `Ctrl+P` place, `Ctrl+R` track, `Ctrl+G` go to, `Ctrl+B` calibrate, `Ctrl+,` GPS settings; arrows / `+` / `-` / `Enter` on the map |
-| 2026-12-20 | Feeds app: `Ctrl+U` update, `Ctrl+N` subscribe, `Ctrl+E` feed, `Ctrl+M` read, `Ctrl+A` mark all read (the spec had `Ctrl+Alt+M`), `Ctrl+S` star, `Tab` panes, `Ctrl+Up/Down` in an article |
-| 2026-12-20 | Feeds article: `Left` / `Right` previous / next item; toolbar becomes Back, Previous, Next, Star |
-| 2026-12-20 | Synth app: songs (`Ctrl+Left` / `Ctrl+Right`, `-` / `+`), `Ctrl+P` Piano — played by touch only (the letter rows were tried and removed the same day), arrows for octave / instrument (Listen's Piano and `.mid` files moved here the same day) |
-| 2026-12-20 | Word: line start / end on `Ctrl+Alt+Left` / `Ctrl+Alt+Right`, page up / down on `Ctrl+Alt+Up` / `Ctrl+Alt+Down` (the user's choice; were Home / End / PgUp / PgDn only, not on the Tab5 keyboard); selecting by word with `Ctrl+Alt+Left/Right` is gone |
-| 2026-12-20 | Pictures: previous / next on `Ctrl+Left` / `Ctrl+Right` at any zoom (were `PgUp` / `PgDn` only — not on the Tab5 keyboard) |
-| 2026-12-20 | Printed as the Tab5 keyboard has them (HARDWARE.md "The key layout"): zoom `Ctrl++` / `Ctrl+-`, brightness `Alt++` / `Alt+-` (`=` needs Sym; both always accepted `+`); Listen's unit volume `-` / `+` (not `=`); the shortcut list pages with Left / Right (no PgUp / PgDn keys) |
-| 2026-12-19 | Listen: `-` / `=` set the AudioPlayer unit's volume; Space and `Ctrl+Left` / `Ctrl+Right` drive the unit when it is what plays |
-| 2026-12-19 | `Alt+H` (global): the generated shortcut list; System's `Ctrl+H` opens the same list (was a hand-written page) |
-| 2026-12-19 | Brightness keys: `Alt++` / `Alt+-` (first `Alt+Up` / `Alt+Down` the same day, which took Word's extend-selection keys) |
-| 2026-12-19 | Word's Table menu: `Alt+I` / `Alt+R` / `Alt+K` / `Alt+D` / `Alt+X`; `Tab` next cell in a table |
-| 2026-11-11 | `Ctrl+L` became the global bag lock; Word's *Go to line* moved from `Ctrl+L` to `Ctrl+J`; `Ctrl+U` twice unlocks |
-| 2026-10-18 | Files: Home is `Ctrl+H`, hidden files `Ctrl+.` (was `Ctrl+H`) |
-| 2026-10-18 | `Ctrl+Q` opens today's journal (was a one-line capture dialog in the plan) |

@@ -79,9 +79,7 @@ The ring binder (screenshot 7), 1088 × 624:
   scrollable, opened at 07:00 or the first entry), timed entries placed by
   start and drawn to their duration; overlaps side by side (at most 3, then
   "+N").
-- Right page: the day's **sunrise and sunset** (home-zone times; at the GPS
-  fix when one is under 24 h old, else at the home zone's city; "No sunrise"
-  / "No sunset" in polar days), then to-dos due that day and overdue ones,
+- Right page: the day's **sunrise and sunset** (home-zone times, at the home city), then to-dos due that day and overdue ones,
   then today's habits (when the focus date is today).
 - Keys: Up/Down through entries, Ctrl+Left/Right previous/next day.
 
@@ -184,7 +182,7 @@ quarantined, newer → read-only, atomic write by the daemon's flush.
   counted in the store status (`sched`).
 - Entry in a zone the firmware does not know: computed as home, shown with a
   "?" zone note.
-- Zone change (International or GPS): every view refreshes from the store
+- Zone change (International): every view refreshes from the store
   notification; timed entries move on screen, all-day ones do not.
 - 400+ entries: a week query expands only that week's occurrences; measured
   ≤ 20 ms for the Week view build (logged on the device).

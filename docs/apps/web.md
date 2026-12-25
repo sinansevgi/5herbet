@@ -14,7 +14,7 @@ features over the web come later (D5).
 
 ## 1. Purpose
 
-Copying the Garmin maps (496 MB + 49 MB) over USB with `tab5d put` runs at
+Copying large files (496 MB + 49 MB) over USB with `tab5d put` runs at
 about 60 KB/s, two and a half hours. Web access lets the user drop large
 files, documents and pictures into `/sd/Home` from a PC or phone browser,
 and see, download, rename-free replace and delete what is there. It
@@ -146,10 +146,6 @@ No card: every file request answers "No card" (503) and the page says so.
   FAT default date. Nothing depends on the clock except the idle timer
   (monotonic) — there is none (R7).
 - Very large: 496 MB upload (FAT32 limit 4 GB − 1; refused above with 413).
-- The Map app has a map open while the user replaces or deletes it: FATFS
-  here has no file lock (`FATFS_FS_LOCK=0`), so the replace goes through and
-  the map's open handle reads stale clusters until the map is reopened. Not
-  guarded in this version; replace maps with the Map app closed.
 - The screen sleeps during an upload: the server keeps running (nothing in
   the sleep path touches Wi-Fi).
 - An upload is refused before a byte is read when the name is taken without

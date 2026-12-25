@@ -1,26 +1,100 @@
 # 5herbet
 
-A Psion-spirited PDA firmware for the **M5Stack Tab5** with the official Tab5
-Keyboard: agenda, alarms, notes, spreadsheet, calculator, files, books, feeds,
-music, voice memos, SSH and IRC. It needs no add-on hardware.
+A pocket-computer firmware for the **M5Stack Tab5**, in the spirit of the
+Psion Series 5: agenda, alarms, notes, spreadsheet, books, feeds, music, SSH
+and IRC, made for a keyboard and usable by touch. It works offline, and your
+files stay plain files on an SD card.
 
-**Not released yet.** What works today:
+The name comes from *reyhan şerbeti*, a cold drink made with red basil.
+
+> **Alpha.** The firmware this one comes from runs daily on one Tab5. **This
+> edition compiles and passes its host tests, but has not yet been started on
+> a Tab5.** Do not trust it with a reminder that matters yet.
+
+## Will it run on my Tab5?
+
+M5Stack has sold the Tab5 with three different screens.
+
+| Screen | Sold from about | Works |
+| :--- | :--- | :--- |
+| ST7121 | 28 April 2026 | yes, this is the one it is written for |
+| ST7123 | 14 October 2025 | **no**, not yet |
+| ILI9881C + GT911 | 9 May 2025 | **no**, not yet |
+
+It also needs an ESP32-P4 **older than revision 3**; `esptool` prints the
+revision when it connects. The official Tab5 Keyboard is recommended, not
+required. No other hardware is needed.
+
+## What is in it
+
+| App | For |
+| :--- | :--- |
+| Dashboard | what is next, what is due, what is running |
+| Agenda | week, day and month; to-do lists; repeating entries and reminders |
+| Time | world clock, alarms, timers |
+| Word | documents and a daily journal, saved as Markdown |
+| Files | the card and USB sticks |
+| Habits | small things to do every day |
+| Sheet, Calc | a CSV spreadsheet; a calculator with a paper tape |
+| Books | EPUB reader with bookmarks and quotes |
+| Feeds | RSS and Atom, or a FreshRSS server |
+| Listen, Record | music on the speaker; voice memos |
+| Pictures | view, zoom, rotate, animated GIF |
+| SSH | a terminal to your own machines |
+| IRC | servers, channel list, people, accounts, TLS |
+
+A browser on the same network can manage the files (**Web access**) or edit
+the agenda, notes and sheets (**Web desk**).
+
+## Install
+
+Download the `-full.bin` file from the
+[latest release](../../releases) and follow the
+[user guide](docs/USER-GUIDE.md#1-install). It says how to go back to M5Stack's
+own firmware too.
+
+## Build it yourself
+
+Needs [ESP-IDF v5.5.6](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32p4/get-started/index.html).
+
+```bash
+idf.py build                       # libraries are downloaded on the first build
+idf.py -p /dev/ttyACM0 flash
+tests/run.sh                       # tests on the PC: CMake, g++, sanitizers
+python3 tools/check-config.py      # settings that fail silently
+```
+
+Every push is built and tested by [GitHub Actions](.github/workflows/build.yml).
+A tag that starts with `v` also makes a release.
+
+## Documents
 
 | | |
 | :--- | :--- |
-| This version (no GPS, maps, mesh radio or Grove units) | compiles; not yet run on a Tab5 |
-| Screens | ST7121 only; ILI9881C and ST7123 are still to do |
-| Storage | an SD card, or the Tab5's own memory without one (docs/STORAGE.md); compiles, not yet tried |
+| [User guide](docs/USER-GUIDE.md) | install, first start, each app, backup, problems |
+| [Keyboard shortcuts](docs/SHORTCUTS.md) | all of them |
+| [Storage](docs/STORAGE.md) | with a card and without one |
+| [Architecture](docs/ARCHITECTURE.md) | how the firmware is put together |
+| [Hardware](docs/HARDWARE.md) | pins, buses and chips of the Tab5 |
+| [Lessons](docs/LESSONS.md) | facts about this board that each cost days |
+| [Design](docs/DESIGN.md) | the look, the themes, the type |
+| [App notes](docs/apps) | the design notes of each app |
+| [References](docs/REFERENCES.md) | what it is built on and learned from |
 
-## Build
+The app notes were written while building. Where they cite `DECISIONS`,
+`PROJECT` or `GUIDE.md`, they mean working notes that are not published.
 
-ESP-IDF 5.5.6, chip ESP32-P4 before rev 3.
+## Security, plainly
 
-```bash
-idf.py build
-idf.py -p /dev/ttyACM0 flash
-tests/run.sh
-```
+- Wi-Fi, IRC and SSH secrets are stored in the Tab5's flash **unencrypted**.
+  Someone who holds the device can read them. The PIN lock keeps people off
+  the screen; it encrypts nothing.
+- The USB port offers a developer console that can read and write files.
+- Web access and Web desk use plain HTTP with a code. Use them on a network
+  you trust, and stop them afterwards.
 
-Comments that cite `DECISIONS`, `PROJECT`, or a document that is not here refer
-to the author's own working notes.
+## Licence
+
+The code is under the [MIT licence](LICENSE). Libraries, drivers and fonts
+keep their own: see [THIRD-PARTY.md](THIRD-PARTY.md). Not affiliated with
+M5Stack, Espressif or Psion.

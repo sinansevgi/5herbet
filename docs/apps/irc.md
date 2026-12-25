@@ -1,13 +1,12 @@
 # IRC — app spec
 
 A full IRC client in the manner of mIRC: servers, a server window, channels
-with their people, a channel list, accounts. Split out of Messages
-(DECISIONS 2026-12-25 "Messages becomes Mesh and IRC").
+with their people, a channel list, accounts.
 
 | | |
 | :--- | :--- |
 | **Status** | Built; ran on hardware 2026-12-25 against a pretend server. §6 says what has not been tried. |
-| **Code** | `components/hb_app_irc/` (UI); `components/hb_irc/` (protocol, connections); `components/hb_chat/` (conversations, the log); `components/hb_chat_ui/` (the typing line, shared with Mesh) |
+| **Code** | `components/hb_app_irc/` (UI); `components/hb_irc/` (protocol, connections); `components/hb_chat/` (conversations, the log); `components/hb_chat_ui/` (the typing line) |
 | **Logic (pure, host-tested)** | `hb_irc.h` (lines, login, commands, registering, secrets masked), `hb_irc_lists.h` (people of a channel, the channel list), `hb_chat.h` |
 | **Tests** | `tests/test_irc.cpp`, `tests/test_chat.cpp` |
 

@@ -1,5 +1,8 @@
 # Lessons carried forward
 
+The full list, from the firmware this edition comes from; a few are about add-on
+hardware or maps that this edition does not have.
+
 The previous Tab5 firmware (Sept 2026) spent real debugging time on everything below. The
 fresh start keeps **none of its code** and **all of these facts**. Each entry:
 what happens, and what to do. Where the old log has the full story, the date is

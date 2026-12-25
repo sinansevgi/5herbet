@@ -2,7 +2,7 @@
 
 How every screen is put together: geometry, colour, type, the shared widgets,
 dialogs, focus, motion. The intent and the Psion references are in
-[PROJECT.md §5](PROJECT.md#5-the-design-language--epoc-on-1280720); this page
+the founding notes; this page
 is what the shell provides today and the rules a new screen must follow.
 
 Code: `components/hb_shell/` (`hb_theme.h`, `hb_palette.h`, `hb_widgets.h`,
@@ -139,7 +139,7 @@ design values. Every colour passes through `hb::palette::correct()` (gains
 R 100 / G 75 / B 63 %, gamma 1.0, saturation 110 %, black lift 4; Screen →
 Colour). Contrast is checked on the design values. A screen capture shows the
 corrected colours — what the firmware sends, not what the eye sees. Method:
-[COLOUR-CORRECTION.md](COLOUR-CORRECTION.md).
+`tools/colour-fit.py`.
 
 ---
 

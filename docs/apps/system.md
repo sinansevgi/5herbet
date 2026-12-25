@@ -65,9 +65,7 @@ everywhere and are not listed per app.
 | :--- | :--- | :--- |
 | Wi-Fi | on/off; status (network, IP, signal); **Scan** → list (SSID, signal, lock) → join (password dialog) → saved; saved networks list with *Forget*; antenna internal/external | `/sd/5herbet/net/wifi.json` (all saved), NVS (last connected, on/off, antenna) |
 | International | home zone (region → city, from the curated list; default Europe/Istanbul); 24h/12h; date order D.M.Y / M/D/Y / Y-M-D; week starts Mon/Sun/Sat | NVS |
-| Time & date | local time, UTC, **clock source** (NTP · GPS · RTC · set by hand · not set) and when last synced; **Set time…** (date + time fields, local) ; **Sync now** (when online) | NVS + RTC |
-| GPS | on/off (`gps_on`, default on); state (`Off`, `No GPS module - check the switches: TXD at G16`, `Searching (N satellites) - needs a view of the sky`, `Fix (N satellites)`); GPS UTC + local time and age, "Clock set by GPS at HH:MM"; lat/lon (5 decimals), altitude (m), nearest city + distance; **Use this place's time zone** when nearest city's zone differs from home zone ([units/module-gnss.md](../units/module-gnss.md)) | NVS (`gps_on`, `gps_fix`, `tz`) |
-
+| Time & date | local time, UTC, **clock source** (NTP · RTC · set by hand · not set) and when last synced; **Set time…** (date + time fields, local) ; **Sync now** (when online) | NVS + RTC |
 | Web access | Start / Stop (the first row, Enter), status, address, the access code and *New code*, the upload in progress; also `Ctrl+W` in System ([web.md](web.md)) | NVS `web_code` |
 
 Later milestones add Storage and Battery & power (charging, USB/Grove 5 V,
@@ -90,8 +88,7 @@ sleep/wake sources).
 
 Settings only, in NVS namespace `5herbet` (keys ≤ 15 chars; full table in
 `hb_settings/src/settings_table.cpp`, including `bright`, `sleep_s`, `theme`,
-`vol`, `click`, `sysnd`, `kb_rpt_d`, `kb_rpt_r`, `wifi_on`, `ant_ext`,
-`gps_on`). A missing key means the default. Nothing is written to the SD card.
+`vol`, `click`, `sysnd`, `kb_rpt_d`, `kb_rpt_r`, `wifi_on`, `ant_ext`). A missing key means the default. Nothing is written to the SD card.
 
 ## Bag lock (DECISIONS 2026-11-11)
 
