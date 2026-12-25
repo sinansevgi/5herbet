@@ -240,6 +240,7 @@ void openControlPanel()
     hb::widgets::gridAdd(grid, HB_ICON_AGENDA, "Dashboard", [](void *) { dash::customise(backToPanel); }, nullptr);
     hb::widgets::gridAdd(grid, LV_SYMBOL_LIST, "App bar", [](void *) { hb::shell::openAppBarPage(backToPanel); },
                          nullptr);
+    hb::widgets::gridAdd(grid, LV_SYMBOL_SD_CARD, "Storage", storagePage, nullptr);
     hb::widgets::gridAdd(grid, LV_SYMBOL_EYE_CLOSE, "Lock", lockPage, nullptr);
     hb::widgets::gridAdd(grid, LV_SYMBOL_SETTINGS, "About", aboutPage, nullptr);
     hb::dialog::hideButtons();

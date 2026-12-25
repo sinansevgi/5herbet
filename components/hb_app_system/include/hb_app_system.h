@@ -51,6 +51,10 @@ void setLinks(const Links &links);
 void setDeskHooks(void (*enter)(), void (*leave)());
 void openDesk();  // LVGL task / lock held
 
+// Once, after the storage is up: opens Storage when there is a question to
+// answer (a card the Tab5 cannot read; files in its memory, and now a card).
+void storageNotice();
+
 // Console `dash demo|off`: the dashboard draws sample data held in RAM (for
 // captures; nothing is written). Safe from any task.
 void setDashboardDemo(bool on);

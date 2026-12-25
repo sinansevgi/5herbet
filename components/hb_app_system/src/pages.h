@@ -13,7 +13,7 @@ void backToPanel(bool);
 
 // M4 (docs/apps/system.md "Control panel (M4 additions)")
 void wifiPage(void *);
-void gpsPage(void *);
+void storagePage(void *);  // pages_storage.cpp
 void internationalPage(void *);
 void timePage(void *);
 

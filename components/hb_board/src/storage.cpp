@@ -7,6 +7,7 @@
 #include "esp_log.h"
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
+#include "wear_levelling.h"
 #include "diskio_impl.h"
 #include "diskio_sdmmc.h"
 #include "ff.h"
@@ -19,6 +20,9 @@ namespace hb::board {
 static const char *TAG = "sd";
 
 static sdmmc_card_t *s_card = nullptr;
+static CardState s_state = CardState::None;
+static wl_handle_t s_wl = WL_INVALID_HANDLE;       // the Tab5's memory in the card's place
+static wl_handle_t s_wlAside = WL_INVALID_HANDLE;  // beside the card
 
 // Tab5 microSD: SDMMC slot 0, 4-bit (HARDWARE.md §2). Slot 1 is the C6's and
 // is never touched from here (LESSONS C16).
@@ -129,7 +133,7 @@ static void useLockedDisk(BYTE pdrv)
     ff_diskio_register(pdrv, &kLockedDisk);
 }
 
-static esp_err_t tryMount(int freqKhz)
+static esp_err_t tryMount(int freqKhz, bool format)
 {
     sdmmc_host_t host = SDMMC_HOST_DEFAULT();
     host.slot = SDMMC_HOST_SLOT_0;
@@ -149,13 +153,31 @@ static esp_err_t tryMount(int freqKhz)
     slot.d3 = kD3;
 
     esp_vfs_fat_sdmmc_mount_config_t mount = {};
-    mount.format_if_mount_failed = false;  // the card may hold the user's files
+    mount.format_if_mount_failed = format;  // only when the user asked: Prepare card
     mount.max_files = 8;
     mount.allocation_unit_size = 16 * 1024;
     return esp_vfs_fat_sdmmc_mount(kSdMountPoint, &host, &slot, &mount, &s_card);
 }
 
-esp_err_t mountSd()
+static esp_err_t mountInternal(const char *at, wl_handle_t *h)
+{
+    esp_vfs_fat_mount_config_t mount = {};
+    mount.format_if_mount_failed = true;  // empty on the first start
+    mount.max_files = 8;
+    mount.allocation_unit_size = 4096;
+    return esp_vfs_fat_spiflash_mount_rw_wl(at, "store", &mount, h);
+}
+
+esp_err_t mountInternalAside() { return mountInternal(kInternalMountPoint, &s_wlAside); }
+
+void unmountInternalAside()
+{
+    if (s_wlAside == WL_INVALID_HANDLE) return;
+    esp_vfs_fat_spiflash_unmount_rw_wl(kInternalMountPoint, s_wlAside);
+    s_wlAside = WL_INVALID_HANDLE;
+}
+
+static esp_err_t mountCard(bool prepare)
 {
     if (s_card != nullptr) return ESP_OK;
 
@@ -164,15 +186,23 @@ esp_err_t mountSd()
     const int freqs[] = {SDMMC_FREQ_HIGHSPEED, SDMMC_FREQ_DEFAULT};
     esp_err_t err = ESP_FAIL;
     for (int f : freqs) {
-        err = tryMount(f);
+        err = tryMount(f, false);
         if (err == ESP_OK) break;
+        // ESP_FAIL is FatFs finding no file system; a missing card is a timeout.
+        if (err == ESP_FAIL) s_state = CardState::Unreadable;
         ESP_LOGW(TAG, "mount at %d kHz failed: %s", f, esp_err_to_name(err));
         s_card = nullptr;
     }
+    // Only when no speed could read it: a passing read error must not erase a card.
+    if (err == ESP_FAIL && prepare) {
+        ESP_LOGW(TAG, "preparing the card: formatting it");
+        err = tryMount(SDMMC_FREQ_DEFAULT, true);
+    }
     if (err != ESP_OK) {
-        ESP_LOGW(TAG, "no card mounted");
+        ESP_LOGW(TAG, "no card mounted (%s)", s_state == CardState::Unreadable ? "one is there, not readable" : "none there");
         return err;
     }
+    s_state = CardState::Ready;
     useLockedDisk(ff_diskio_get_pdrv_card(s_card));
 
     uint64_t total = 0, free = 0;
@@ -190,6 +220,24 @@ esp_err_t mountSd()
     mountHome(logPartitions());
     return ESP_OK;
 }
+
+esp_err_t mountStorage(bool prepare)
+{
+    if (mountCard(prepare) == ESP_OK) return ESP_OK;
+    const esp_err_t err = mountInternal(kSdMountPoint, &s_wl);
+    if (err != ESP_OK) {
+        s_wl = WL_INVALID_HANDLE;
+        ESP_LOGE(TAG, "the Tab5's memory did not mount: %s", esp_err_to_name(err));
+        return err;
+    }
+    uint64_t total = 0, free = 0;
+    esp_vfs_fat_info(kSdMountPoint, &total, &free);
+    ESP_LOGI(TAG, "files are in the Tab5's memory: %u KB, %u KB free", (unsigned)(total / 1024), (unsigned)(free / 1024));
+    return ESP_OK;
+}
+
+CardState cardState() { return s_state; }
+bool onInternal() { return s_wl != WL_INVALID_HANDLE; }
 
 // The card's MBR partition table, logged once (read only): which partitions
 // exist and their type, so a second (user) partition is visible in the log.
@@ -273,7 +321,7 @@ static void mountHome(uint8_t type2)
              (unsigned)(total / (1024 * 1024)), (unsigned)(free / (1024 * 1024)));
 }
 
-bool sdMounted() { return s_card != nullptr; }
+bool sdMounted() { return s_card != nullptr || onInternal(); }
 bool homeOnOwnPartition() { return s_homeFs != nullptr; }
 const char *homeVolume() { return s_homeFs != nullptr ? kSdHomeMountPoint : kSdMountPoint; }
 const char *sdDrive() { return s_sdDrive; }

@@ -75,10 +75,29 @@ public:
 };
 
 // microSD at kSdMountPoint (FAT, slot 0, 4-bit). No card is a normal state.
-// Never formats. Read-only in M1: nothing is written to the card.
 constexpr const char *kSdMountPoint = "/sd";
-esp_err_t mountSd();
-bool sdMounted();
+
+// With no card, or one it cannot read, the Tab5's own memory (partition
+// `store`, 8 MB) is mounted at kSdMountPoint in its place, so everything
+// above works the same (docs/STORAGE.md).
+enum class CardState : uint8_t {
+    None,        // no card answered
+    Unreadable,  // a card, but no FAT file system on it (exFAT, or damaged)
+    Ready,
+};
+enum class CardJob : uint8_t { None, Prepare, Copy };  // the next start's, once (Key::CardJob)
+
+// `prepare`: a card that cannot be read is formatted (FAT32). A card that can
+// be read is never formatted. Without it nothing is ever erased.
+esp_err_t mountStorage(bool prepare);
+CardState cardState();
+bool onInternal();  // the files are in the Tab5's memory
+bool sdMounted();   // files can be kept: a card, or the Tab5's memory
+
+// The Tab5's memory beside a mounted card, to copy from it.
+constexpr const char *kInternalMountPoint = "/int";
+esp_err_t mountInternalAside();
+void unmountInternalAside();
 
 // The card's second partition, when it is FAT, is the user's Home, mounted at
 // kSdHomeMountPoint (DECISIONS 2026-12-19 "two partitions"); partition 1 keeps

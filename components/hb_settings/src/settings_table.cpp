@@ -34,6 +34,8 @@ static const Spec kSpecs[] = {
     {"lock_off", 2, 0, 4},   // hb_power_plan.h lockOffSeconds (DECISIONS 2026-11-11)
     {"bag_lock", 0, 0, 1},
     {"dec_comma", 0, 0, 1},
+    {"store_used", 0, 0, 1},
+    {"card_job", 0, 0, 2},
 };
 static_assert(sizeof(kSpecs) / sizeof(kSpecs[0]) == static_cast<int>(Key::Count), "one spec per key");
 

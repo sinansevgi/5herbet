@@ -35,6 +35,8 @@ enum class Key : uint8_t {
     LockOff,        // power off when bag-locked: 0 never, 1 at once, 2 = 5 min, 3 = 30 min, 4 = 2 h
     BagLocked,      // 0/1: state, not a preference — the bag lock survives a power cycle
     DecimalComma,   // 0 = 12.5, 1 = 12,5 (International; Sheet)
+    StoreUsed,      // 0/1: state - files were kept in the Tab5's memory (no card) and not copied to one yet
+    CardJob,        // hb::board::CardJob: what the next start does with the card, once
     Count
 };
 

@@ -10,7 +10,7 @@ music, voice memos, SSH and IRC. It needs no add-on hardware.
 | :--- | :--- |
 | This version (no GPS, maps, mesh radio or Grove units) | compiles; not yet run on a Tab5 |
 | Screens | ST7121 only; ILI9881C and ST7123 are still to do |
-| Storage | an SD card formatted FAT32; working without a card is still to do |
+| Storage | an SD card, or the Tab5's own memory without one (docs/STORAGE.md); compiles, not yet tried |
 
 ## Build
 

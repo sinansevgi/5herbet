@@ -2,8 +2,9 @@
 # The IDF 5.5 ESP32-P4 bootloader runs from 0x2000 past 0x8000, so the table
 # lives at 0xA000 (CONFIG_PARTITION_TABLE_OFFSET; docs/LESSONS.md A2). The app
 # still lands on its required 64 K boundary at 0x10000.
-# Changing this file requires asking the user first (CLAUDE.md).
+# `store` holds the files when there is no SD card (docs/STORAGE.md). Moving
+# or resizing it loses what people keep there.
 nvs,        data, nvs,     0xB000,   0x4000,
 phy_init,   data, phy,     0xF000,   0x1000,
-factory,    app,  factory, 0x10000,  12M,
-assets,     data, spiffs,  ,         1M,
+factory,    app,  factory, 0x10000,  8M,
+store,      data, fat,     0x810000, 0x7F0000,

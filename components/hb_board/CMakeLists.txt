@@ -5,7 +5,7 @@ idf_component_register(
     PRIV_INCLUDE_DIRS "src"
     REQUIRES esp_driver_i2c lvgl__lvgl
     PRIV_REQUIRES m5stack_tab5 espressif__esp_lvgl_port freertos log esp_timer heap
-                  fatfs sdmmc esp_driver_sdmmc vfs esp_mm esp_lcd
+                  fatfs wear_levelling sdmmc esp_driver_sdmmc vfs esp_mm esp_lcd
 )
 
 # LVGL's heap (src/lvgl_mem.c, CONFIG_LV_USE_CUSTOM_MALLOC): this library

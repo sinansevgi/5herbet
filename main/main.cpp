@@ -56,6 +56,7 @@
 #include "hb_open.h"
 #include "power_wiring.h"
 #include "schedule_wiring.h"
+#include "storage_wiring.h"
 #include "sysreport.h"
 
 static const char *TAG = "5herbet";
@@ -552,7 +553,7 @@ extern "C" void app_main(void)
             hb::console::start();
         }
     }
-    hb::board::mountSd();  // 4. storage
+    wiring::startStorage();  // 4. storage: the card, or the Tab5's memory
     hb::webapps::finishRestore();  // a backup sent from the browser takes its place, before any store opens
     wiring::prepareHome();  // /sd/Home, and the one-time move of the old word/ folder
     // The shortcut list as a file in Documents (DECISIONS 2026-12-19): rewritten
@@ -602,6 +603,7 @@ extern "C" void app_main(void)
     hb::net::setTimeHook([](int64_t utc) { hb::time::clockSet(hb::time::Source::Ntp, utc); });
     hb::net::start();
 
+    hb::app::system::storageNotice();  // a card it cannot read, or files to copy to one
     vTaskDelay(pdMS_TO_TICKS(1500));
     hb::sysreport::logMemory();  // 10. memory + stack headroom
 
