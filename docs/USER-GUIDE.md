@@ -122,6 +122,18 @@ are in `5herbet`, as JSON.
 All of them are in [SHORTCUTS.md](SHORTCUTS.md). Everything also works by
 touch, with a keyboard on the screen when none is attached.
 
+### Switching it off
+
+| How | Alarms and reminders |
+| :--- | :--- |
+| **Power off** on the System dashboard (`Ctrl+O`) | ring: the clock switches the Tab5 on shortly before the next one, locked |
+| The power button (double click) | **do not ring.** The Tab5 stays off until you switch it on |
+
+The power button cuts the power without telling the firmware; why the clock
+cannot switch the Tab5 on after that is not known. The Power off window names
+the alarm or reminder it will wake for. If one is due within the next two
+minutes, wait for it before you power off.
+
 ## 5. The apps
 
 **Agenda.** `Ctrl+N` makes an entry; `Ctrl+W`, `Ctrl+D`, `Ctrl+M` and `Ctrl+J`
@@ -192,7 +204,7 @@ passwords are part of the card's `5herbet` folder.
 | What you see | Try |
 | :--- | :--- |
 | Dark screen after installing | probably another screen version; go back (section 1) |
-| Reminders do not ring | check that the clock is set, then the zone and the volume |
+| Reminders do not ring | check that the clock is set, then the zone and the volume. Switched off with the power button, the Tab5 cannot ring (section 4) |
 | Wrong time, right minutes | the home zone. Known: Havana is one hour off until 14 March 2027 |
 | No Wi-Fi at all | the Wi-Fi chip's firmware (section 2) |
 | "The Tab5 cannot read it" | the card is probably exFAT (section 3) |

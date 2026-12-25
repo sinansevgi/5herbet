@@ -97,6 +97,17 @@ Download the `-full.bin` file from the
 [user guide](docs/USER-GUIDE.md#1-install). It says how to go back to M5Stack's
 own firmware too.
 
+## Switch it off from the dashboard, not with the button
+
+**Switched off with the power button, the Tab5 does not wake for alarms and
+reminders.** Unfortunately the button cuts the power without telling the
+firmware, and the Tab5 then stays off until you switch it on yourself.
+
+Use **Power off** on the System dashboard instead (`Ctrl+O`). The clock then
+switches the Tab5 on again shortly before the next alarm or reminder, and it
+rings. If one is due within the next two minutes, wait for it first. Sleep and
+the bag lock (`Ctrl+L`) are fine too.
+
 ## Build it yourself
 
 Needs [ESP-IDF v5.5.6](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32p4/get-started/index.html).
